@@ -7,7 +7,7 @@
       "maxDuration": 60,
       "memory": 1024,
       "includeFiles": "backend/dist/**",
-      "excludeFiles": "{backend/node_modules/onnxruntime-node/bin/win32/**,backend/node_modules/onnxruntime-node/bin/darwin/**,backend/node_modules/@img/**,data/**}"
+      "excludeFiles": "{backend/node_modules/onnxruntime-node/**,backend/node_modules/sharp/**,backend/node_modules/@img/**,backend/node_modules/@napi-rs/**,backend/node_modules/typescript/**,backend/node_modules/@oxlint*/**,backend/node_modules/prettier/**,backend/node_modules/vitest/**,backend/node_modules/@rolldown/**,data/**,uploads/**}"
     }
   },
   "rewrites": [

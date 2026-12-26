@@ -1,24 +1,27 @@
-require('../backend/node_modules/reflect-metadata');
-const express = require('../backend/node_modules/express');
-const { NestFactory } = require('../backend/node_modules/@nestjs/core');
-const {
-  ExpressAdapter,
-} = require('../backend/node_modules/@nestjs/platform-express');
-const { AppModule } = require('../backend/dist/app.module');
-const { configureApp } = require('../backend/dist/app.setup');
-
-const server = express();
+let server = null;
 let initPromise = null;
 
 function ensureApp() {
   if (!initPromise) {
     initPromise = (async () => {
+      require('../backend/node_modules/reflect-metadata');
+      const express = require('../backend/node_modules/express');
+      const { NestFactory } = require('../backend/node_modules/@nestjs/core');
+      const {
+        ExpressAdapter,
+      } = require('../backend/node_modules/@nestjs/platform-express');
+      const { AppModule } = require('../backend/dist/app.module');
+      const { configureApp } = require('../backend/dist/app.setup');
+
+      const instance = express();
       const app = await NestFactory.create(
         AppModule,
-        new ExpressAdapter(server),
+        new ExpressAdapter(instance),
       );
       configureApp(app);
       await app.init();
+      server = instance;
+      return instance;
     })();
   }
   return initPromise;
@@ -26,11 +29,12 @@ function ensureApp() {
 
 module.exports = async function handler(req, res) {
   try {
-    await ensureApp();
-    return server(req, res);
+    const instance = await ensureApp();
+    return instance(req, res);
   } catch (err) {
     console.error('Vercel NestJS handler error:', err);
     initPromise = null;
+    server = null;
     res.statusCode = 500;
     res.setHeader('Content-Type', 'application/json');
     res.end(
