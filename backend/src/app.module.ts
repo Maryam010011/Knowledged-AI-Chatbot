@@ -47,6 +47,11 @@ import { UsersModule } from './users/users.module';
             AuditLog,
           ],
           synchronize: false,
+          retryAttempts: 1,
+          retryDelay: 1000,
+          extra: {
+            connectionTimeoutMillis: 8000,
+          },
         };
       },
     }),
