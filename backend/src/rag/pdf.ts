@@ -1,5 +1,3 @@
-import { PDFParse } from 'pdf-parse';
-
 export interface ExtractedPdf {
   text: string;
   numpages: number;
@@ -11,6 +9,7 @@ export interface ExtractedPdf {
 export async function extractTextFromPdfBuffer(
   buffer: Buffer,
 ): Promise<ExtractedPdf> {
+  const { PDFParse } = await import('pdf-parse');
   const parser = new PDFParse({ data: buffer });
   try {
     const result = await parser.getText();

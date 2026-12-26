@@ -17,6 +17,7 @@ function ensureApp() {
       const app = await NestFactory.create(
         AppModule,
         new ExpressAdapter(instance),
+        { abortOnError: false },
       );
       configureApp(app);
       await app.init();
