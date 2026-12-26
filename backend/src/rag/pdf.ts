@@ -1,3 +1,5 @@
+import { pathToFileURL } from 'url';
+
 export interface ExtractedPdf {
   text: string;
   numpages: number;
@@ -13,7 +15,8 @@ export async function extractTextFromPdfBuffer(
     'specifier',
     'return import(specifier)',
   ) as (specifier: string) => Promise<{ PDFParse: any }>;
-  const { PDFParse } = await dynamicImport('pdf-parse');
+  const resolved = pathToFileURL(require.resolve('pdf-parse')).href;
+  const { PDFParse } = await dynamicImport(resolved);
   const parser = new PDFParse({ data: buffer });
   try {
     const result = await parser.getText();

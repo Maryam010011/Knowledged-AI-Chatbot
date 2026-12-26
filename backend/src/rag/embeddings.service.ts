@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import * as os from 'os';
 import * as path from 'path';
+import { pathToFileURL } from 'url';
 
 @Injectable()
 export class EmbeddingsService {
@@ -13,7 +14,10 @@ export class EmbeddingsService {
           'specifier',
           'return import(specifier)',
         ) as (specifier: string) => Promise<any>;
-        const { pipeline, env } = await dynamicImport('@xenova/transformers');
+        const resolved = pathToFileURL(
+          require.resolve('@xenova/transformers'),
+        ).href;
+        const { pipeline, env } = await dynamicImport(resolved);
         env.useBrowserCache = false;
         env.allowLocalModels = false;
         env.cacheDir =
