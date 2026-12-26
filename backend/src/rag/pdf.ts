@@ -9,7 +9,11 @@ export interface ExtractedPdf {
 export async function extractTextFromPdfBuffer(
   buffer: Buffer,
 ): Promise<ExtractedPdf> {
-  const { PDFParse } = await import('pdf-parse');
+  const dynamicImport = new Function(
+    'specifier',
+    'return import(specifier)',
+  ) as (specifier: string) => Promise<{ PDFParse: any }>;
+  const { PDFParse } = await dynamicImport('pdf-parse');
   const parser = new PDFParse({ data: buffer });
   try {
     const result = await parser.getText();

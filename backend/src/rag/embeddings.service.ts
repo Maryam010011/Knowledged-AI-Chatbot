@@ -9,7 +9,11 @@ export class EmbeddingsService {
   private async getExtractor() {
     if (!this.extractorPromise) {
       this.extractorPromise = (async () => {
-        const { pipeline, env } = await import('@xenova/transformers');
+        const dynamicImport = new Function(
+          'specifier',
+          'return import(specifier)',
+        ) as (specifier: string) => Promise<any>;
+        const { pipeline, env } = await dynamicImport('@xenova/transformers');
         env.useBrowserCache = false;
         env.allowLocalModels = false;
         env.cacheDir =
