@@ -1,6 +1,7 @@
 import {
   ForbiddenException,
   Injectable,
+  InternalServerErrorException,
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -141,8 +142,12 @@ export class ChatService {
       }),
     );
 
-    const queryEmbedding =
-      await this.embeddingsService.generateEmbedding(searchTargetQuery);
+    const queryEmbedding = await this.embeddingsService
+      .generateEmbedding(searchTargetQuery)
+      .catch((err: unknown) => {
+        const msg = err instanceof Error ? err.message : String(err);
+        throw new InternalServerErrorException(`Embedding error: ${msg}`);
+      });
     const vectorLiteral = `[${queryEmbedding.join(',')}]`;
 
     const matchingChunks = (await this.dataSource.query(
