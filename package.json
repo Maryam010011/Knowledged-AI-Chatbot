@@ -1,0 +1,7 @@
+{
+  "name": "cricket-coach-ai-fswd",
+  "private": true,
+  "engines": {
+    "node": "22.x"
+  }
+}
