@@ -25,6 +25,18 @@ function ensureApp() {
 }
 
 module.exports = async function handler(req, res) {
-  await ensureApp();
-  server(req, res);
+  try {
+    await ensureApp();
+    return server(req, res);
+  } catch (err) {
+    console.error('Vercel NestJS handler error:', err);
+    initPromise = null;
+    res.statusCode = 500;
+    res.setHeader('Content-Type', 'application/json');
+    res.end(
+      JSON.stringify({
+        error: err && err.message ? err.message : 'Backend initialization failed',
+      }),
+    );
+  }
 };

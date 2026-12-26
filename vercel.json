@@ -3,19 +3,16 @@
   "buildCommand": "npm --prefix backend install && npm --prefix backend run build && npm --prefix frontend install && npm --prefix frontend run build",
   "outputDirectory": "frontend/dist",
   "functions": {
-    "api/index.js": {
+    "api/*.js": {
       "maxDuration": 60,
       "memory": 1024,
+      "includeFiles": "backend/dist/**",
       "excludeFiles": "{backend/node_modules/onnxruntime-node/bin/win32/**,backend/node_modules/onnxruntime-node/bin/darwin/**,backend/node_modules/@img/**,data/**}"
     }
   },
   "rewrites": [
     {
-      "source": "/api/(.*)",
-      "destination": "/api"
-    },
-    {
-      "source": "/(.*)",
+      "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
   ]
