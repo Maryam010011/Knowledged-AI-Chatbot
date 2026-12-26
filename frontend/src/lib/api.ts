@@ -1,6 +1,8 @@
+const rawEnvUrl = import.meta.env.VITE_API_URL;
 const API_BASE_URL =
-  import.meta.env.VITE_API_URL ||
-  (import.meta.env.PROD ? '/api' : 'http://localhost:3001/api');
+  import.meta.env.PROD && (!rawEnvUrl || rawEnvUrl.includes('localhost'))
+    ? '/api'
+    : rawEnvUrl || 'http://localhost:3001/api';
 
 const TOKEN_KEY = 'cricket_coach_token';
 
