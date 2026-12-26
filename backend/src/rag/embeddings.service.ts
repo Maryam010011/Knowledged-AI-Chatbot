@@ -1,4 +1,6 @@
 import { Injectable } from '@nestjs/common';
+import * as os from 'os';
+import * as path from 'path';
 
 @Injectable()
 export class EmbeddingsService {
@@ -10,6 +12,9 @@ export class EmbeddingsService {
         const { pipeline, env } = await import('@xenova/transformers');
         env.useBrowserCache = false;
         env.allowLocalModels = false;
+        env.cacheDir =
+          process.env.TRANSFORMERS_CACHE ||
+          path.join(os.tmpdir(), 'transformers-cache');
         return pipeline('feature-extraction', 'Xenova/all-MiniLM-L6-v2');
       })();
     }

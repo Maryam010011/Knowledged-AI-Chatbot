@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import * as fs from 'fs';
+import * as os from 'os';
 import * as path from 'path';
 import { DataSource, Repository } from 'typeorm';
 import { AuditService } from '../audit/audit.service';
@@ -31,8 +32,10 @@ interface DocumentJob {
 
 @Injectable()
 export class DocumentsService {
-  private readonly uploadsRoot = path.join(process.cwd(), 'uploads');
-  private readonly jobsRoot = path.join(process.cwd(), 'uploads', '_jobs');
+  private readonly uploadsRoot = process.env.VERCEL
+    ? path.join(os.tmpdir(), 'uploads')
+    : path.join(process.cwd(), 'uploads');
+  private readonly jobsRoot = path.join(this.uploadsRoot, '_jobs');
 
   constructor(
     @InjectRepository(Document)
