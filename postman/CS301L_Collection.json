@@ -1,0 +1,256 @@
+{
+  "info": {
+    "name": "CS301L Cricket Coach AI - FSWD API Tests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3001/api" },
+    { "key": "adminToken", "value": "" },
+    { "key": "memberToken", "value": "" },
+    { "key": "inviteCode", "value": "mcc2026a" },
+    { "key": "documentId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "01. Health Check (GET /api)",
+      "request": { "method": "GET", "url": "{{baseUrl}}" },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02. Login Coach Admin (POST /auth/login)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"coach@academy.com\",\"password\":\"Coach123!\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Admin login succeeds (200)', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.expect(json.user.role).to.eql('admin');",
+              "pm.collectionVariables.set('adminToken', json.accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03. Invalid DTO Validation Error (POST /auth/login -> 400)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/auth/login",
+        "body": { "mode": "raw", "raw": "{\"email\":\"not-an-email\",\"password\":\"\"}" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('ValidationPipe rejects invalid DTO (400)', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04. Unauthorized Request Without Token (GET /documents -> 401)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/documents" },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Missing token returns 401', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05. Login Player Member (POST /auth/login)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"player@academy.com\",\"password\":\"Player123!\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Member login succeeds (200)', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.expect(json.user.role).to.eql('member');",
+              "pm.collectionVariables.set('memberToken', json.accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06. Forbidden Role Check - Member Accessing Audit Logs (403)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{memberToken}}" }],
+        "url": "{{baseUrl}}/audit-logs"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('RolesGuard blocks non-admin with 403', () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07. Public Academy Invite Lookup (GET /academy/:inviteCode)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/academy/{{inviteCode}}" },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Academy lookup succeeds (200)', () => pm.response.to.have.status(200));",
+              "pm.expect(pm.response.json().name).to.be.a('string');"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08. Admin List & Search Documents (GET /documents)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+        "url": "{{baseUrl}}/documents"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Documents list returns 200', () => pm.response.to.have.status(200));",
+              "const docs = pm.response.json().documents;",
+              "pm.expect(docs).to.be.an('array');",
+              "if (docs.length > 0) pm.collectionVariables.set('documentId', docs[0].id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09. Admin Update Document Metadata (PATCH /documents/:id)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/documents/{{documentId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\":\"Batting Stance & Biomechanics Guide (Updated)\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Document updated (200)', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. Admin View Audit Trail (GET /audit-logs)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+        "url": "{{baseUrl}}/audit-logs"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Audit logs returned (200)', () => pm.response.to.have.status(200));",
+              "const logs = pm.response.json().logs;",
+              "pm.expect(logs.length).to.be.above(0);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11. Member Update Own Profile (PATCH /users/profile)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{memberToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/users/profile",
+        "body": { "mode": "raw", "raw": "{\"fullName\":\"Babar Azam\"}" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Profile updated (200)', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12. Member Send RAG Chat Question (POST /chat)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{memberToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/chat",
+        "body": { "mode": "raw", "raw": "{\"message\":\"What is a proper batting stance?\"}" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Chat returns reply (201)', () => pm.response.to.have.status(201));",
+              "pm.expect(pm.response.json().reply).to.be.a('string');"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
