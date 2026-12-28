@@ -44,7 +44,8 @@
               "pm.test('Admin login succeeds (200)', () => pm.response.to.have.status(200));",
               "const json = pm.response.json();",
               "pm.expect(json.user.role).to.eql('admin');",
-              "pm.collectionVariables.set('adminToken', json.accessToken);"
+              "pm.collectionVariables.set('adminToken', json.accessToken);",
+              "if (json.user && json.user.organization && json.user.organization.inviteCode) { pm.collectionVariables.set('inviteCode', json.user.organization.inviteCode); }"
             ]
           }
         }
