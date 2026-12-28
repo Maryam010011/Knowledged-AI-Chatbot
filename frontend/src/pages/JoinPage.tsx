@@ -7,6 +7,15 @@ import { useAuth } from '../hooks/useAuth';
 import { apiRequest } from '../lib/api';
 import type { AuthUser } from '../context/AuthContext';
 
+function extractInviteCode(raw: string): string {
+  const trimmed = raw.trim();
+  const match = trimmed.match(/\/join\/([^/?#]+)/i);
+  if (match?.[1]) {
+    return match[1].trim();
+  }
+  return trimmed;
+}
+
 export function JoinPage() {
   const { inviteCode: paramCode } = useParams<{ inviteCode?: string }>();
   const navigate = useNavigate();
@@ -24,13 +33,18 @@ export function JoinPage() {
   const [error, setError] = useState<string | null>(null);
 
   const verifyInviteCode = async (codeToVerify: string) => {
-    const code = codeToVerify.trim();
+    const code = extractInviteCode(codeToVerify);
     if (!code) return;
+    if (code !== codeToVerify.trim()) {
+      setInviteCode(code);
+    }
     setVerifyingCode(true);
     setError(null);
 
     try {
-      const data = await apiRequest<{ name: string }>(`/academy/${code}`);
+      const data = await apiRequest<{ name: string }>(
+        `/academy/${encodeURIComponent(code)}`,
+      );
       setAcademyName(data.name);
       setCodeVerified(true);
     } catch (err: unknown) {
@@ -54,7 +68,8 @@ export function JoinPage() {
     e.preventDefault();
     setError(null);
 
-    if (!inviteCode.trim()) {
+    const cleanCode = extractInviteCode(inviteCode);
+    if (!cleanCode) {
       setError('Invite code is required.');
       return;
     }
@@ -72,7 +87,7 @@ export function JoinPage() {
       }>('/auth/join-request', {
         method: 'POST',
         body: JSON.stringify({
-          inviteCode: inviteCode.trim(),
+          inviteCode: cleanCode,
           email: email.trim(),
           fullName: fullName.trim(),
           password,

@@ -106,6 +106,7 @@ export function AdminPage() {
     null,
   );
   const [copiedLink, setCopiedLink] = useState(false);
+  const [copiedCode, setCopiedCode] = useState(false);
   const [regeneratingCode, setRegeneratingCode] = useState(false);
 
   // Audit Trail
@@ -373,6 +374,13 @@ export function AdminPage() {
     void navigator.clipboard.writeText(link);
     setCopiedLink(true);
     setTimeout(() => setCopiedLink(false), 2000);
+  };
+
+  const copyInviteCodeOnly = () => {
+    if (!org?.inviteCode) return;
+    void navigator.clipboard.writeText(org.inviteCode);
+    setCopiedCode(true);
+    setTimeout(() => setCopiedCode(false), 2000);
   };
 
   const filteredHistory = inviteHistory.filter((item) =>
@@ -722,11 +730,23 @@ export function AdminPage() {
                   Share this code or link with players so they can request
                   membership.
                 </p>
-                <div className="p-4 rounded-xl bg-slate-800 border border-white/10 flex items-center justify-between">
+                <div className="p-4 rounded-xl bg-slate-800 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <span className="font-mono text-xl font-bold text-emerald-400">
                     {org.inviteCode}
                   </span>
-                  <div className="flex items-center space-x-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={copyInviteCodeOnly}
+                      className="inline-flex items-center space-x-1.5 px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-semibold"
+                    >
+                      {copiedCode ? (
+                        <Check className="w-4 h-4 text-emerald-400" />
+                      ) : (
+                        <Copy className="w-4 h-4" />
+                      )}
+                      <span>{copiedCode ? 'Copied Code!' : 'Copy Code'}</span>
+                    </button>
                     <button
                       type="button"
                       onClick={copyInviteLink}
@@ -737,7 +757,7 @@ export function AdminPage() {
                       ) : (
                         <Copy className="w-4 h-4" />
                       )}
-                      <span>{copiedLink ? 'Copied!' : 'Copy Join Link'}</span>
+                      <span>{copiedLink ? 'Copied Link!' : 'Copy Join Link'}</span>
                     </button>
                     <button
                       type="button"
