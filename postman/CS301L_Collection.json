@@ -4,7 +4,7 @@
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:3001/api" },
+    { "key": "baseUrl", "value": "https://knowledged-ai-chatbot.vercel.app/api" },
     { "key": "adminToken", "value": "" },
     { "key": "memberToken", "value": "" },
     { "key": "inviteCode", "value": "mcc2026a" },
